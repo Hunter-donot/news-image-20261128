@@ -11,6 +11,8 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
+if not os.path.isfile(os.path.join(HERE, "entry.png")):
+    raise SystemExit("entry.png not found next to main.py")
 os.makedirs(OUT_DIR, exist_ok=True)
 shutil.copyfile(
     os.path.join(HERE, "entry.png"),
