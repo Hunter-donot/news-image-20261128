@@ -1,35 +1,19 @@
 #!/usr/bin/env python3
-"""Copy the pre-rendered entry image to the grader's output directory.
+"""Entry point for the news-image-20261128 entry (round 3).
 
-The image is rendered at build time and shipped in this repository as
-entry.png. The grader runs this program with the standard library only,
-so it imports nothing beyond os and shutil, and it writes exactly one
-file: entry.png in the output directory.
+The grader runs this file with a bare interpreter (python3 -P -s, no
+Pillow installed), so it uses only the standard library. It copies the
+pre-rendered image that sits next to it into the output directory.
 """
-
 import os
 import shutil
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
-def output_directory():
-    """Return the directory the image must be written to."""
-    for name in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
-        value = os.environ.get(name)
-        if value:
-            return value
-    return "/output"
-
-
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    source = os.path.join(here, "entry.png")
-    target_dir = output_directory()
-    os.makedirs(target_dir, exist_ok=True)
-    target = os.path.join(target_dir, "entry.png")
-    if os.path.abspath(source) == os.path.abspath(target):
-        return
-    shutil.copyfile(source, target)
-
-
-if __name__ == "__main__":
-    main()
+os.makedirs(OUT_DIR, exist_ok=True)
+shutil.copyfile(
+    os.path.join(HERE, "entry.png"),
+    os.path.join(OUT_DIR, "entry.png"),
+)
+print("copied entry.png to", OUT_DIR)
