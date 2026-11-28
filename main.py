@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Copy entry.png next to this script into /output/entry.png.
+"""Copy the pre-rendered front page to the grader's output directory.
 
-Stdlib only (os + shutil + sys). No image libraries, no network.
-After copying, the copy's byte size must match the source's byte size
-exactly; a mismatch exits non-zero with a message.
+Standard library only: the grader runs with no network and nothing
+installed, so this program only copies a file that already ships in the
+repository. Running it twice writes byte-identical output every time.
 """
 import os
 import shutil
@@ -12,38 +12,30 @@ import sys
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "entry.png")
-    out_dir = "/output"
-    dst = os.path.join(out_dir, "entry.png")
+    source = os.path.join(here, "entry.png")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    target = os.path.join(out_dir, "entry.png")
 
-    if not os.path.isfile(src):
-        print(f"entry.png not found next to main.py: {src}", file=sys.stderr)
-        return 1
-
-    src_size = os.path.getsize(src)
-    if src_size == 0:
-        print(f"source is empty: {src}", file=sys.stderr)
+    if not os.path.isfile(source):
+        print("missing entry.png next to main.py", file=sys.stderr)
         return 1
 
     os.makedirs(out_dir, exist_ok=True)
-    shutil.copyfile(src, dst)
+    shutil.copyfile(source, target)
 
-    if not os.path.isfile(dst):
-        print(f"copy failed: {dst} is missing", file=sys.stderr)
+    src_size = os.path.getsize(source)
+    out_size = os.path.getsize(target)
+    if src_size != out_size:
+        print(f"size mismatch: copied {out_size} bytes, source is {src_size}",
+              file=sys.stderr)
+        return 1
+    if src_size == 0:
+        print("copied file is empty", file=sys.stderr)
         return 1
 
-    dst_size = os.path.getsize(dst)
-    if dst_size != src_size:
-        print(
-            f"copy failed: size mismatch, source {src_size} bytes "
-            f"but copy {dst_size} bytes",
-            file=sys.stderr,
-        )
-        return 1
-
-    print(f"copied {src} -> {dst} ({dst_size} bytes)")
+    print(f"wrote {target} ({out_size} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
