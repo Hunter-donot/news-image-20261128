@@ -18,4 +18,7 @@ shutil.copyfile(
     os.path.join(HERE, "entry.png"),
     os.path.join(OUT_DIR, "entry.png"),
 )
+dest = os.path.join(OUT_DIR, "entry.png")
+if not os.path.isfile(dest) or os.path.getsize(dest) == 0:
+    raise SystemExit("copied entry.png is missing or empty")
 print("copied entry.png to", OUT_DIR)
