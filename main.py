@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
-"""Entry point for the news-image-20261128 entry (round 3).
+"""Copy entry.png next to this script into /output/entry.png.
 
-The grader runs this file with a bare interpreter (python3 -P -s, no
-Pillow installed), so it uses only the standard library. It copies the
-pre-rendered image that sits next to it into the output directory.
+Stdlib only (os + shutil). No image libraries, no network.
+Exits non-zero with a message if the copy is missing or empty.
 """
 import os
 import shutil
+import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
 
-if not os.path.isfile(os.path.join(HERE, "entry.png")):
-    raise SystemExit("entry.png not found next to main.py")
-os.makedirs(OUT_DIR, exist_ok=True)
-shutil.copyfile(
-    os.path.join(HERE, "entry.png"),
-    os.path.join(OUT_DIR, "entry.png"),
-)
-dest = os.path.join(OUT_DIR, "entry.png")
-if not os.path.isfile(dest) or os.path.getsize(dest) == 0:
-    raise SystemExit("copied entry.png is missing or empty")
-print("copied entry.png to", OUT_DIR)
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
+    out_dir = "/output"
+    dst = os.path.join(out_dir, "entry.png")
+
+    if not os.path.isfile(src):
+        print(f"entry.png not found next to main.py: {src}", file=sys.stderr)
+        return 1
+
+    os.makedirs(out_dir, exist_ok=True)
+    shutil.copyfile(src, dst)
+
+    if not os.path.isfile(dst) or os.path.getsize(dst) == 0:
+        print(f"copy failed: {dst} is missing or empty", file=sys.stderr)
+        return 1
+
+    print(f"copied {src} -> {dst} ({os.path.getsize(dst)} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
